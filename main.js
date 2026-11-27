@@ -482,7 +482,7 @@
         morph: k + 1,
         ease: 'none',
         immediateRender: false,
-        scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 15%', scrub: reduce ? true : 1 },
+        scrollTrigger: { trigger: sec, start: 'top 62%', end: 'top 12%', scrub: reduce ? true : 1 },
       });
     });
 
