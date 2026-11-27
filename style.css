@@ -204,7 +204,8 @@ body.over-sue { cursor: pointer; }
   .shot--main { grid-row: auto; }
   .shot--main img { aspect-ratio: 4 / 3; }
 }
-.shot--main img { object-position: 50% 78%; }
+.shot--main img { object-position: 62% 55%; }
+.shot--side img[src*="landerretche"] { object-position: 50% 72%; }
 
 .gallery-row {
   display: grid; grid-template-columns: repeat(3, 1fr);
