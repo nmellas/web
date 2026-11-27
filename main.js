@@ -38,7 +38,7 @@
   let shapes = [];
   let depth, zOut, pivot = [0, 0];
   // puntos extra: solo rellenan el nombre; al bajar siguen a los demás y se desvanecen
-  let XN = 0, EX, ex, ey, evx, evy, eDepth, ePhase, eZ, exHidden = false;
+  let XN = 0, EX, EXS, ex, ey, evx, evy, eDepth, ePhase, eZ, exHidden = false;
   // en celular la figura va pegada a su sección: sube con el texto en vez de quedar fija detrás
   const panels = Array.from(document.querySelectorAll('.panel'));
   let scrollOff = 0;
@@ -187,6 +187,12 @@
       vx[i] += Math.cos(a) * f;
       vy[i] += Math.sin(a) * f;
     }
+    for (let e = 0; e < XN; e++) {
+      const dx = ex[e] - cx, dy = ey[e] - cy, d = Math.hypot(dx, dy) || 1;
+      const f = (6 + Math.random() * 12) * Math.max(0.2, 1 - d / (W * 0.5));
+      const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.6;
+      evx[e] += Math.cos(a) * f; evy[e] += Math.sin(a) * f;
+    }
   }
   const onSue = (x, y) => sueRect && Math.abs(state.morph - SUE_STEP) < 0.12 &&
     x >= sueRect.x && x <= sueRect.x + sueRect.w && y >= sueRect.y + scrollOff && y <= sueRect.y + sueRect.h + scrollOff;
@@ -274,6 +280,7 @@
       }
     }
     EX = sample(drawName, XN, 0);
+    EXS = sample(drawSue, XN, 0); // y también el logo de la SUE
     // centro del nombre: el pivote del giro 3D
     let sx = 0, sy = 0; for (let i = 0; i < N; i++) { sx += shapes[0][i * 2]; sy += shapes[0][i * 2 + 1]; }
     pivot = [sx / N, sy / N];
@@ -354,14 +361,18 @@
       px[i] += vx[i]; py[i] += vy[i];
     }
 
-    // puntos extra del nombre: al bajar se van con la corriente y se desvanecen
-    const ea = reduce ? (state.morph < 0.5 ? 1 : 0) : 1 - smooth(clamp(state.morph * 1.4, 0, 1));
+    // puntos extra: rellenan el nombre y el logo de la SUE; entre medio se van con la corriente y se desvanecen
+    const eName = reduce ? (state.morph < 0.5 ? 1 : 0) : 1 - smooth(clamp(state.morph * 1.4, 0, 1));
+    const dSue = Math.abs(state.morph - SUE_STEP);
+    const eSue = reduce ? (dSue < 0.5 ? 1 : 0) : 1 - smooth(clamp(dSue * 1.4, 0, 1));
+    const onSueShape = eSue > eName;
+    const ea = Math.max(eName, eSue), EXT = onSueShape ? EXS : EX;
     if (ea > 0.002) {
       if (exHidden) { for (let e = 0; e < XN; e++) { const j = e % N; ex[e] = px[j]; ey[e] = py[j]; evx[e] = evy[e] = 0; } exHidden = false; }
       const fm = 1 - ea;
       for (let e = 0; e < XN; e++) {
-        let tx = EX[e * 2], ty = EX[e * 2 + 1] + off;
-        if (w3 > 0) {
+        let tx = EXT[e * 2], ty = EXT[e * 2 + 1] + off;
+        if (w3 > 0 && !onSueShape) {
           const dx0 = tx - pivot[0], dy0 = ty - pivot[1], dz0 = eDepth[e] * Dz;
           const x1 = dx0 * cy3 + dz0 * sy3, z1 = -dx0 * sy3 + dz0 * cy3;
           const y2 = dy0 * cx3 - z1 * sx3, z2 = dy0 * sx3 + z1 * cx3;
