@@ -39,6 +39,17 @@
   let depth, zOut, pivot = [0, 0];
   // puntos extra: solo rellenan el nombre; al bajar siguen a los demás y se desvanecen
   let XN = 0, EX, ex, ey, evx, evy, eDepth, ePhase, eZ, exHidden = false;
+  // en celular la figura va pegada a su sección: sube con el texto en vez de quedar fija detrás
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  let scrollOff = 0;
+  const FIXED_SHAPES = new Set([4]); // el marco de "Charlas" sí queda fijo al borde de la pantalla
+  function sectionOffset() {
+    if (!mobile) return 0;
+    const m = clamp(state.morph, 0, panels.length - 1);
+    const i = Math.min(Math.floor(m), panels.length - 2), f = smooth(m - i);
+    const off = k => (FIXED_SHAPES.has(k) || !panels[k]) ? 0 : Math.min(0, panels[k].getBoundingClientRect().top);
+    return off(i) * (1 - f) + off(i + 1) * f;
+  }
   const rot = { x: 0, y: 0 };
   const state = { morph: 0 };
   const mouse = { x: -1e4, y: -1e4 };
@@ -178,7 +189,7 @@
     }
   }
   const onSue = (x, y) => sueRect && Math.abs(state.morph - SUE_STEP) < 0.12 &&
-    x >= sueRect.x && x <= sueRect.x + sueRect.w && y >= sueRect.y && y <= sueRect.y + sueRect.h;
+    x >= sueRect.x && x <= sueRect.x + sueRect.w && y >= sueRect.y + scrollOff && y <= sueRect.y + sueRect.h + scrollOff;
 
   // Un marco fino pegado al borde de la pantalla; el punto amarillo en la esquina inferior derecha
   function drawFrame(c) {
@@ -315,10 +326,12 @@
       rot.y += (ty_ - rot.y) * 0.06; rot.x += (tx_ - rot.x) * 0.06;
     }
     const cy3 = Math.cos(rot.y), sy3 = Math.sin(rot.y), cx3 = Math.cos(rot.x), sx3 = Math.sin(rot.x);
+    const off = sectionOffset(), dOff = off - scrollOff; scrollOff = off;
+    if (dOff) { for (let i = 0; i < N; i++) py[i] += dOff; for (let e = 0; e < XN; e++) ey[e] += dOff; }
     const Dz = mobile ? 24 : 46, F = 1100;
 
     for (let i = 0; i < N; i++) {
-      let tx = tg.x(i), ty = tg.y(i);
+      let tx = tg.x(i), ty = tg.y(i) + off;
       if (w3 > 0) {
         const dx0 = tx - pivot[0], dy0 = ty - pivot[1], dz0 = depth[i] * Dz;
         const x1 = dx0 * cy3 + dz0 * sy3, z1 = -dx0 * sy3 + dz0 * cy3;
@@ -347,7 +360,7 @@
       if (exHidden) { for (let e = 0; e < XN; e++) { const j = e % N; ex[e] = px[j]; ey[e] = py[j]; evx[e] = evy[e] = 0; } exHidden = false; }
       const fm = 1 - ea;
       for (let e = 0; e < XN; e++) {
-        let tx = EX[e * 2], ty = EX[e * 2 + 1];
+        let tx = EX[e * 2], ty = EX[e * 2 + 1] + off;
         if (w3 > 0) {
           const dx0 = tx - pivot[0], dy0 = ty - pivot[1], dz0 = eDepth[e] * Dz;
           const x1 = dx0 * cy3 + dz0 * sy3, z1 = -dx0 * sy3 + dz0 * cy3;
