@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nicolás Mella Saavedra · Economía y políticas públicas</title>
+  <meta name="description" content="Nicolás Mella Saavedra. Estudiante de economía en la Universidad de Chile, con foco en políticas públicas, empleo público y análisis de datos.">
+  <meta name="theme-color" content="#1530D9">
+  <meta property="og:title" content="Nicolás Mella Saavedra">
+  <meta property="og:description" content="Estudiante de economía en la Universidad de Chile. Políticas públicas, empleo público y análisis de datos.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231530D9'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FFD43B'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#sobre-mi">Saltar al contenido</a>
+
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__name" href="#inicio">Nicolás Mella</a>
+    <nav aria-label="Secciones">
+      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#investigacion">Investigación</a>
+      <a href="#sue">SUE</a>
+      <a href="#charlas">Charlas</a>
+      <a href="#contacto">Contacto</a>
+      <a href="Nicolas-Mella-Saavedra-CV.pdf" target="_blank" rel="noopener">CV</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="inicio" class="panel hero">
+      <h1 class="hero__name">Nicolás Mella.</h1>
+      <div class="hero__foot">
+        <p class="hero__lede">Estudio economía en la Universidad de Chile. Trabajo con datos para pensar mejores políticas públicas.</p>
+        <p class="hero__cue"><span class="dot" aria-hidden="true"></span>Sigue el punto amarillo</p>
+      </div>
+    </section>
+
+    <section id="sobre-mi" class="panel">
+      <div class="copy">
+        <h2>Entender la economía para decidir mejor</h2>
+        <p>Estoy en tercer año de Ingeniería Comercial, mención Economía, en la FEN de la Universidad de Chile. Me interesan la investigación, las finanzas y las políticas públicas, y quiero traducir datos en mensajes claros para quienes toman decisiones.</p>
+        <dl class="facts">
+          <div><dt>Carrera</dt><dd>Ingeniería Comercial, mención Economía, FEN Universidad de Chile</dd></div>
+          <div><dt>Ayudantías</dt><dd>Estadística I y II, con Eduardo Engel y Juan Díaz. Introducción a la Economía, con Óscar Landerretche</dd></div>
+          <div><dt>Destacado</dt><dd>Mejor nota de Estadística I de la FEN en su semestre. Círculo de Liderazgo 2026, categorías Vocación Pública y Mejor Iniciativa (SUE)</dd></div>
+          <div><dt>Formación</dt><dd>Bloomberg Market Concepts. Probability and Data with R, Duke University</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="investigacion" class="panel">
+      <div class="copy">
+        <h2>Cuánto empleo público tiene Chile, comparado con la OCDE</h2>
+        <p>Como asistente de investigación en Rumbo Colectivo, consolido datos de INE, DIPRES y OCDE, replico índices de la OCDE con datos administrativos y estimo en R las elasticidades del gasto público por partida presupuestaria. Trabajo bajo la supervisión de Pablo Jorquera.</p>
+        <ul class="topics" aria-label="Herramientas">
+          <li>R</li>
+          <li>Python</li>
+          <li>Excel</li>
+          <li>LaTeX</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sue" class="panel">
+      <div class="copy">
+        <a class="sue-logo" href="https://suecon.cl" target="_blank" rel="noopener">
+          <img src="img/sue-logo.png" width="1897" height="481" alt="Sociedad Universitaria de Economía">
+        </a>
+        <h2>Una sociedad para discutir economía en serio</h2>
+        <p>Cofundé y coordino la Sociedad Universitaria de Economía, con más de 70 miembros. Organizamos el primer Encuentro Universitario de Economía, con 215 inscritos, lanzamos la sociedad junto a José De Gregorio y visitamos el Banco Central para la presentación del IPoM.</p>
+        <p>Como delegado de Economía del CEIC organicé conversatorios con Nicolás Grau, Óscar Landerretche e Ignacio Briones, este último con más de 300 inscritos.</p>
+        <ul class="links">
+          <li><a href="https://suecon.cl" target="_blank" rel="noopener">Visitar suecon.cl</a></li>
+        </ul>
+        <p class="hint js-only"><span class="dot" aria-hidden="true"></span>Haz clic en el logo de partículas</p>
+      </div>
+    </section>
+
+    <section id="charlas" class="panel gallery-panel">
+      <div class="copy copy--wide">
+        <h2>Conversaciones que organizo y modero</h2>
+        <p>Acercar a las voces más relevantes de la discusión económica del país a los estudiantes ha sido una de mis principales causas. Estas son algunas de esas instancias, organizadas desde la SUE y el Centro de Estudiantes.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot shot--main">
+          <div class="frame">
+            <img src="img/escenario-landerretche-briones.jpg" width="1600" height="1200" loading="lazy" decoding="async"
+                 alt="Nicolás junto a Ignacio Briones, Óscar Landerretche y el equipo organizador en el escenario, con el auditorio lleno detrás">
+          </div>
+          <figcaption>El Estado Fiscal de Chile, con Óscar Landerretche e Ignacio Briones. Más de 300 inscritos.</figcaption>
+        </figure>
+        <figure class="shot shot--side">
+          <div class="frame">
+            <img src="img/discurso-fen.jpg" width="1600" height="1313" loading="lazy" decoding="async"
+                 alt="Nicolás hablando desde el podio de la FEN, con los panelistas sentados al fondo">
+          </div>
+          <figcaption>Palabras de apertura en la FEN.</figcaption>
+        </figure>
+        <figure class="shot shot--side">
+          <div class="frame">
+            <img src="img/moderando-desigualdad.jpg" width="1600" height="1066" loading="lazy" decoding="async"
+                 alt="Nicolás moderando un panel junto a Claudia Sanhueza, bajo la pantalla del 1er Encuentro Universitario de Economía">
+          </div>
+          <figcaption>Moderando Desigualdad y crecimiento con Claudia Sanhueza, en el 1er Encuentro Universitario de Economía (215 inscritos).</figcaption>
+        </figure>
+      </div>
+      <div class="gallery-row">
+        <figure class="shot">
+          <div class="frame">
+            <img src="img/sue-de-gregorio.jpg" width="1400" height="934" loading="lazy" decoding="async"
+                 alt="José De Gregorio hablando frente a la pantalla del lanzamiento de la Sociedad Universitaria de Economía">
+          </div>
+          <figcaption>Lanzamiento de la SUE junto a José De Gregorio, decano de la FEN y expresidente del Banco Central.</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame">
+            <img src="img/sue-cespedes.jpg" width="1100" height="825" loading="lazy" decoding="async"
+                 alt="Luis Felipe Céspedes explicando frente a los gráficos del Informe de Política Monetaria, con estudiantes en primer plano">
+          </div>
+          <figcaption>Luis Felipe Céspedes, consejero del Banco Central, explicando el IPoM a estudiantes de la SUE.</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame">
+            <img src="img/premio-mejor-iniciativa.jpg" width="1400" height="822" loading="lazy" decoding="async"
+                 alt="Nicolás recibiendo su diploma en el escenario junto a otros tres estudiantes">
+          </div>
+          <figcaption>Recibiendo el reconocimiento a la Mejor Iniciativa por la SUE, en el Círculo de Liderazgo del CEIC 2026.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="contacto" class="panel">
+      <div class="copy">
+        <img class="portrait" src="img/retrato.jpg" width="720" height="900" loading="lazy" decoding="async" alt="Retrato de Nicolás Mella">
+        <h2>Conversemos</h2>
+        <p>Estoy abierto a prácticas y proyectos de investigación en economía y políticas públicas.</p>
+        <ul class="links">
+          <li><a href="mailto:nmellas@fen.uchile.cl">Escríbeme un correo</a></li>
+          <li><a class="ghost" href="Nicolas-Mella-Saavedra-CV.pdf" target="_blank" rel="noopener">Ver mi CV (PDF)</a></li>
+          <li><a class="ghost" href="https://www.linkedin.com/in/nicolasmellas/" target="_blank" rel="me noopener">LinkedIn</a></li>
+          <li><a class="ghost" href="https://github.com/nmellas" target="_blank" rel="me noopener">GitHub</a></li>
+        </ul>
+      </div>
+      <footer class="foot">© 2026 Nicolás Mella Saavedra. Providencia, Santiago de Chile</footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
