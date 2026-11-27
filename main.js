@@ -37,6 +37,8 @@
   let px, py, vx, vy, delay, phase;
   let shapes = [];
   let depth, zOut, pivot = [0, 0];
+  // puntos extra: solo rellenan el nombre; al bajar siguen a los demás y se desvanecen
+  let XN = 0, EX, ex, ey, evx, evy, eDepth, ePhase, eZ, exHidden = false;
   const rot = { x: 0, y: 0 };
   const state = { morph: 0 };
   const mouse = { x: -1e4, y: -1e4 };
@@ -202,7 +204,7 @@
   }
 
   // Dibuja una figura fuera de pantalla y reparte N puntos sobre ella
-  function sample(draw) {
+  function sample(draw, count = N, k = K) {
     const oc = document.createElement('canvas');
     oc.width = W; oc.height = H;
     const c = oc.getContext('2d', { willReadFrequently: true });
@@ -217,14 +219,14 @@
         (data[i] > data[i + 2] ? accent : normal).push(xx, yy);
       }
     }
-    const out = new Float32Array(N * 2);
+    const out = new Float32Array(count * 2);
     const pick = (arr, j) => {
       const src = arr.length ? arr : normal;
       const k = (Math.random() * (src.length / 2)) | 0;
       out[j * 2] = src[k * 2] + (Math.random() - 0.5) * step;
       out[j * 2 + 1] = src[k * 2 + 1] + (Math.random() - 0.5) * step;
     };
-    for (let j = 0; j < N; j++) pick(j < K ? accent : normal, j);
+    for (let j = 0; j < count; j++) pick(j < k ? accent : normal, j);
     return out;
   }
 
@@ -249,7 +251,18 @@
       depth = new Float32Array(N); zOut = new Float32Array(N);
       for (let i = 0; i < N; i++) { const r = Math.random(); depth[i] = r < 0.55 ? -1 : r < 0.8 ? 1 : Math.random() * 2 - 1; }
     }
-    shapes = [drawName, drawMarket, drawBars, drawSue, drawFrame, drawHola].map(sample);
+    shapes = [drawName, drawMarket, drawBars, drawSue, drawFrame, drawHola].map(f => sample(f));
+    const xn = mobile ? 1700 : 5200;
+    if (xn !== XN) {
+      XN = xn;
+      ex = new Float32Array(XN); ey = new Float32Array(XN); evx = new Float32Array(XN); evy = new Float32Array(XN);
+      eDepth = new Float32Array(XN); ePhase = new Float32Array(XN); eZ = new Float32Array(XN);
+      for (let i = 0; i < XN; i++) {
+        ex[i] = Math.random() * W; ey[i] = Math.random() * H; ePhase[i] = Math.random() * Math.PI * 2;
+        const r = Math.random(); eDepth[i] = r < 0.7 ? -1 : r < 0.9 ? 1 : Math.random() * 2 - 1;
+      }
+    }
+    EX = sample(drawName, XN, 0);
     // centro del nombre: el pivote del giro 3D
     let sx = 0, sy = 0; for (let i = 0; i < N; i++) { sx += shapes[0][i * 2]; sy += shapes[0][i * 2 + 1]; }
     pivot = [sx / N, sy / N];
@@ -328,6 +341,32 @@
       px[i] += vx[i]; py[i] += vy[i];
     }
 
+    // puntos extra del nombre: al bajar se van con la corriente y se desvanecen
+    const ea = reduce ? (state.morph < 0.5 ? 1 : 0) : 1 - smooth(clamp(state.morph * 1.4, 0, 1));
+    if (ea > 0.002) {
+      if (exHidden) { for (let e = 0; e < XN; e++) { const j = e % N; ex[e] = px[j]; ey[e] = py[j]; evx[e] = evy[e] = 0; } exHidden = false; }
+      const fm = 1 - ea;
+      for (let e = 0; e < XN; e++) {
+        let tx = EX[e * 2], ty = EX[e * 2 + 1];
+        if (w3 > 0) {
+          const dx0 = tx - pivot[0], dy0 = ty - pivot[1], dz0 = eDepth[e] * Dz;
+          const x1 = dx0 * cy3 + dz0 * sy3, z1 = -dx0 * sy3 + dz0 * cy3;
+          const y2 = dy0 * cx3 - z1 * sx3, z2 = dy0 * sx3 + z1 * cx3;
+          const k = (F + dz0) / (F + z2);
+          tx += (pivot[0] + x1 * k - tx) * w3; ty += (pivot[1] + y2 * k - ty) * w3;
+          eZ[e] = z2 * w3;
+        } else eZ[e] = 0;
+        const j = e % N;
+        tx += (px[j] - tx) * fm; ty += (py[j] - ty) * fm;
+        if (reduce) { ex[e] = tx; ey[e] = ty; continue; }
+        tx += Math.sin(tt + ePhase[e]) * 0.9; ty += Math.cos(tt * 0.9 + ePhase[e]) * 0.9;
+        evx[e] += (tx - ex[e]) * spring; evy[e] += (ty - ey[e]) * spring;
+        const dx = ex[e] - mouse.x, dy = ey[e] - mouse.y, d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 0.01) { const d = Math.sqrt(d2), force = (1 - d / R) * 7; evx[e] += dx / d * force; evy[e] += dy / d * force; }
+        evx[e] *= damp; evy[e] *= damp; ex[e] += evx[e]; ey[e] += evy[e];
+      }
+    } else exHidden = true;
+
     ctx.clearRect(0, 0, W, H);
     // en el logo de la SUE las partículas crecen para que las letras caladas se lean
     const s = (mobile ? 1.7 : 2.1) * (1 + 0.7 * Math.max(0, 1 - Math.abs(state.morph - SUE_STEP)));
@@ -336,10 +375,20 @@
       // en 3D, la cara trasera se dibuja primero y más tenue: da volumen a las letras
       ctx.globalAlpha = 0.42;
       for (let i = K; i < N; i++) if (zOut[i] > 6) ctx.fillRect(px[i], py[i], s * 0.85, s * 0.85);
+      ctx.globalAlpha = 0.42 * ea;
+      for (let e = 0; e < XN; e++) if (eZ[e] > 6) ctx.fillRect(ex[e], ey[e], s * 0.85, s * 0.85);
       ctx.globalAlpha = 1;
       for (let i = K; i < N; i++) if (zOut[i] <= 6) ctx.fillRect(px[i], py[i], s, s);
+      ctx.globalAlpha = ea;
+      for (let e = 0; e < XN; e++) if (eZ[e] <= 6) ctx.fillRect(ex[e], ey[e], s, s);
+      ctx.globalAlpha = 1;
     } else {
       for (let i = K; i < N; i++) ctx.fillRect(px[i], py[i], s, s);
+      if (ea > 0.002) {
+        ctx.globalAlpha = ea;
+        for (let e = 0; e < XN; e++) ctx.fillRect(ex[e], ey[e], s, s);
+        ctx.globalAlpha = 1;
+      }
     }
     ctx.fillStyle = col.ac;
     const sa = s * 1.35;
