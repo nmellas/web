@@ -41,7 +41,26 @@
   let XN = 0, EX, EXS, ex, ey, evx, evy, eDepth, ePhase, eZ, exHidden = false;
   // en celular la figura va pegada a su sección: sube con el texto en vez de quedar fija detrás
   const panels = Array.from(document.querySelectorAll('.panel'));
-  let scrollOff = 0;
+  let scrollOff = 0, canvasTop = 0, prevCo = 0, canvasMode = 'fixed', canvasDocTop = 0;
+  function placeCanvas() {
+    const m = state.morph, r = Math.round(m);
+    if (mobile && Math.abs(m - r) < 1e-4 && !FIXED_SHAPES.has(r) && panels[r]) {
+      const top = panels[r].getBoundingClientRect().top;
+      if (top < 0) {
+        const docTop = Math.round(top + window.scrollY);
+        if (canvasMode !== 'abs' || canvasDocTop !== docTop) {
+          Object.assign(canvas.style, { position: 'absolute', top: docTop + 'px', bottom: 'auto', height: H + 'px' });
+          canvasMode = 'abs'; canvasDocTop = docTop;
+        }
+        return canvasDocTop - window.scrollY;
+      }
+    }
+    if (canvasMode !== 'fixed') {
+      Object.assign(canvas.style, { position: '', top: '', bottom: '', height: '' });
+      canvasMode = 'fixed';
+    }
+    return 0;
+  }
   const FIXED_SHAPES = new Set([4]); // el marco de "Charlas" sí queda fijo al borde de la pantalla
   function sectionOffset() {
     if (!mobile) return 0;
@@ -178,6 +197,7 @@
   // Al hacer clic en el logo, las partículas estallan desde el punto y vuelven a armarlo
   let burstAt = -1e9;
   function burst(cx, cy) {
+    cy -= canvasTop;
     burstAt = performance.now();
     for (let i = 0; i < N; i++) {
       const dx = px[i] - cx, dy = py[i] - cy;
@@ -333,12 +353,18 @@
       rot.y += (ty_ - rot.y) * 0.06; rot.x += (tx_ - rot.x) * 0.06;
     }
     const cy3 = Math.cos(rot.y), sy3 = Math.sin(rot.y), cx3 = Math.cos(rot.x), sx3 = Math.sin(rot.x);
-    const off = sectionOffset(), dOff = off - scrollOff; scrollOff = off;
-    if (dOff) { for (let i = 0; i < N; i++) py[i] += dOff; for (let e = 0; e < XN; e++) ey[e] += dOff; }
+    // off: dónde debe verse la figura respecto de la pantalla; canvasTop: dónde está el lienzo.
+    // Cuando la figura va pegada a su sección, el lienzo mismo se ancla a la página y lo mueve
+    // el scroll nativo del navegador (suave), en vez de redibujar los puntos en cada cuadro.
+    const off = sectionOffset(); scrollOff = off;
+    canvasTop = placeCanvas();
+    const co = off - canvasTop, dCo = co - prevCo; prevCo = co;
+    if (dCo) { for (let i = 0; i < N; i++) py[i] += dCo; for (let e = 0; e < XN; e++) ey[e] += dCo; }
+    const my = mouse.y - canvasTop;
     const Dz = mobile ? 24 : 46, F = 1100;
 
     for (let i = 0; i < N; i++) {
-      let tx = tg.x(i), ty = tg.y(i) + off;
+      let tx = tg.x(i), ty = tg.y(i) + co;
       if (w3 > 0) {
         const dx0 = tx - pivot[0], dy0 = ty - pivot[1], dz0 = depth[i] * Dz;
         const x1 = dx0 * cy3 + dz0 * sy3, z1 = -dx0 * sy3 + dz0 * cy3;
@@ -352,7 +378,7 @@
       ty += Math.cos(tt * 0.9 + phase[i]) * 0.9;
       vx[i] += (tx - px[i]) * spring;
       vy[i] += (ty - py[i]) * spring;
-      const dx = px[i] - mouse.x, dy = py[i] - mouse.y, d2 = dx * dx + dy * dy;
+      const dx = px[i] - mouse.x, dy = py[i] - my, d2 = dx * dx + dy * dy;
       if (d2 < R2 && d2 > 0.01) {
         const d = Math.sqrt(d2), force = (1 - d / R) * 7;
         vx[i] += dx / d * force; vy[i] += dy / d * force;
@@ -371,7 +397,7 @@
       if (exHidden) { for (let e = 0; e < XN; e++) { const j = e % N; ex[e] = px[j]; ey[e] = py[j]; evx[e] = evy[e] = 0; } exHidden = false; }
       const fm = 1 - ea;
       for (let e = 0; e < XN; e++) {
-        let tx = EXT[e * 2], ty = EXT[e * 2 + 1] + off;
+        let tx = EXT[e * 2], ty = EXT[e * 2 + 1] + co;
         if (w3 > 0 && !onSueShape) {
           const dx0 = tx - pivot[0], dy0 = ty - pivot[1], dz0 = eDepth[e] * Dz;
           const x1 = dx0 * cy3 + dz0 * sy3, z1 = -dx0 * sy3 + dz0 * cy3;
@@ -385,7 +411,7 @@
         if (reduce) { ex[e] = tx; ey[e] = ty; continue; }
         tx += Math.sin(tt + ePhase[e]) * 0.9; ty += Math.cos(tt * 0.9 + ePhase[e]) * 0.9;
         evx[e] += (tx - ex[e]) * spring; evy[e] += (ty - ey[e]) * spring;
-        const dx = ex[e] - mouse.x, dy = ey[e] - mouse.y, d2 = dx * dx + dy * dy;
+        const dx = ex[e] - mouse.x, dy = ey[e] - my, d2 = dx * dx + dy * dy;
         if (d2 < R2 && d2 > 0.01) { const d = Math.sqrt(d2), force = (1 - d / R) * 7; evx[e] += dx / d * force; evy[e] += dy / d * force; }
         evx[e] *= damp; evy[e] *= damp; ex[e] += evx[e]; ey[e] += evy[e];
       }
