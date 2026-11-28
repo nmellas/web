@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://nmellas.github.io/web/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/nicolas-mella.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/nicolas-mella-discurso-fen-universidad-de-chile.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/nicolas-mella-landerretche-briones-fen.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/nicolas-mella-moderando-panel-claudia-sanhueza.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/nicolas-mella-premio-mejor-iniciativa-sue.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/sue-lanzamiento-jose-de-gregorio.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://nmellas.github.io/web/img/sue-luis-felipe-cespedes-ipom.jpg</image:loc>
+    </image:image>
+  </url>
+</urlset>
