@@ -1,15 +1,16 @@
 /*
   Un solo campo de partículas, fijo detrás de la página.
-  Al hacer scroll se reorganiza en seis figuras:
+  Al hacer scroll se reorganiza en siete figuras:
     0  el nombre         "Nicolás Mella." en 3D: gira siguiendo el mouse
     1  sobre mí          oferta y demanda: dos curvas que se cruzan
     2  investigación     barras de países OCDE con Chile destacado (ilustrativo, sin datos)
-    3  SUE               el logo de la SUE en rojo, con sus letras caladas; un clic lo hace estallar
-    4  charlas           un marco fino en el borde de la pantalla, para dejar ver las fotos
-    5  contacto          "hola."
+    3  Dato País         una grilla de series de tiempo (ilustrativa, sin datos)
+    4  SUE               el logo de la SUE en rojo, con sus letras caladas; un clic lo hace estallar
+    5  charlas           un marco fino en el borde de la pantalla, para dejar ver las fotos
+    6  contacto          "hola."
   Las primeras K partículas son el punto amarillo: el punto final del nombre,
-  el equilibrio del mercado, la barra de Chile, el punto final de "SUE." y el
-  de "hola." Es el mismo grupo de partículas viajando por toda la página.
+  el equilibrio del mercado, la barra de Chile, el último dato de una serie,
+  el punto final de "SUE." y el de "hola." Es el mismo grupo de partículas viajando por toda la página.
 */
 (() => {
   const canvas = document.getElementById('field');
@@ -21,11 +22,12 @@
     { bg: '#1530D9', fg: '#FFFFFF', ac: '#FFD43B', ink: '#FFFFFF' },
     { bg: '#EEF0F5', fg: '#1530D9', ac: '#F2B705', ink: '#0E1757' },
     { bg: '#0E1757', fg: '#EEF0F5', ac: '#FFD43B', ink: '#EEF0F5' },
+    { bg: '#1530D9', fg: '#FFFFFF', ac: '#FFD43B', ink: '#FFFFFF' },
     { bg: '#EEF0F5', fg: '#BE0F22', ac: '#F2B705', ink: '#0E1757' },
     { bg: '#0E1757', fg: '#EEF0F5', ac: '#FFD43B', ink: '#EEF0F5' },
     { bg: '#1530D9', fg: '#FFFFFF', ac: '#FFD43B', ink: '#FFFFFF' },
   ];
-  const SUE_STEP = 3;
+  const SUE_STEP = 4;
   const sueImg = new Image();
   sueImg.src = 'img/sue-mark.png';
   let sueRect = null;
@@ -61,7 +63,7 @@
     }
     return 0;
   }
-  const FIXED_SHAPES = new Set([4]); // el marco de "Charlas" sí queda fijo al borde de la pantalla
+  const FIXED_SHAPES = new Set([5]); // el marco de "Charlas" sí queda fijo al borde de la pantalla
   function sectionOffset() {
     if (!mobile) return 0;
     const m = clamp(state.morph, 0, panels.length - 1);
@@ -83,7 +85,7 @@
   };
   const padPx = () => clamp(W * 0.05, 20, 80);
 
-  // Zona donde se dibujan las figuras 1 a 3
+  // Zona donde se dibujan las figuras 1 a 4
   function region() {
     if (mobile) return { x: W * 0.08, y: H * 0.11, w: W * 0.84, h: H * 0.34 };
     return { x: W * 0.53, y: H * 0.17, w: W * 0.41, h: H * 0.68 };
@@ -170,6 +172,42 @@
     c.lineWidth = lw * 0.55; c.setLineDash([lw * 1.6, lw * 1.8]);
     c.beginPath(); c.moveTo(x - w * 0.02, avg); c.lineTo(x + w * 1.02, avg); c.stroke();
     c.setLineDash([]);
+  }
+
+  // Dato País: una grilla de series de tiempo; el último dato de la serie central en amarillo.
+  // Es una ilustración: las curvas no son datos.
+  function drawSeries(c) {
+    const { x, y, w, h } = region();
+    const cols = 3, rows = 3, gx = w * 0.07, gy = h * 0.09;
+    const cw = (w - gx * (cols - 1)) / cols, ch = (h - gy * (rows - 1)) / rows;
+    const lw = Math.max(3, w * 0.009);
+    const series = [
+      [0.2, 0.35, 0.3, 0.5, 0.45, 0.62, 0.7, 0.66, 0.85],
+      [0.8, 0.7, 0.74, 0.55, 0.5, 0.42, 0.35, 0.38, 0.25],
+      [0.4, 0.55, 0.35, 0.6, 0.4, 0.65, 0.45, 0.7, 0.55],
+      [0.3, 0.32, 0.4, 0.38, 0.5, 0.58, 0.55, 0.7, 0.78],
+      [0.5, 0.42, 0.55, 0.48, 0.62, 0.58, 0.72, 0.8, 0.9],
+      [0.7, 0.75, 0.6, 0.62, 0.45, 0.5, 0.38, 0.3, 0.34],
+      [0.25, 0.4, 0.55, 0.5, 0.35, 0.45, 0.6, 0.68, 0.62],
+      [0.6, 0.5, 0.52, 0.4, 0.45, 0.3, 0.35, 0.22, 0.2],
+      [0.15, 0.2, 0.3, 0.28, 0.42, 0.5, 0.62, 0.75, 0.82],
+    ];
+    const hi = 4;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    series.forEach((s, k) => {
+      const ox = x + (k % cols) * (cw + gx), oy = y + Math.floor(k / cols) * (ch + gy);
+      const pts = s.map((v, i) => [ox + (i / (s.length - 1)) * cw, oy + ch * (1 - v)]);
+      c.strokeStyle = NORMAL;
+      c.lineWidth = lw * 0.5;
+      c.beginPath(); c.moveTo(ox, oy + ch); c.lineTo(ox + cw, oy + ch); c.stroke();
+      c.lineWidth = lw;
+      c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke();
+      if (k === hi) {
+        const [a, b] = pts[pts.length - 1];
+        c.fillStyle = ACCENT;
+        c.beginPath(); c.arc(a, b, Math.max(9, w * 0.028), 0, Math.PI * 2); c.fill();
+      }
+    });
   }
 
   // El logo de la SUE: el recuadro rojo con las letras caladas, y el punto amarillo como punto final
@@ -288,7 +326,7 @@
       depth = new Float32Array(N); zOut = new Float32Array(N);
       for (let i = 0; i < N; i++) { const r = Math.random(); depth[i] = r < 0.55 ? -1 : r < 0.8 ? 1 : Math.random() * 2 - 1; }
     }
-    shapes = [drawName, drawMarket, drawBars, drawSue, drawFrame, drawHola].map(f => sample(f));
+    shapes = [drawName, drawMarket, drawBars, drawSeries, drawSue, drawFrame, drawHola].map(f => sample(f));
     const xn = mobile ? 1700 : 5200;
     if (xn !== XN) {
       XN = xn;

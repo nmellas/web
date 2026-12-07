@@ -156,6 +156,16 @@ html:not(.js) .hero__name { position: static; align-self: center; }
   .facts div { grid-template-columns: 7.5rem 1fr; }
 }
 
+/* Dato País: tres cifras grandes */
+.stats {
+  margin: 0 0 2rem; display: grid; grid-template-columns: repeat(3, auto); justify-content: start;
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+}
+.stats div { display: flex; flex-direction: column; }
+.stats dd { order: -1; margin: 0; font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+.stats dt { margin-top: .35rem; font-size: .9375rem; opacity: .75; max-width: 12ch; line-height: 1.25; }
+#datopais .copy p { margin-bottom: 1.75rem; }
+
 /* SUE */
 .sue-logo { display: inline-block; margin: 1.5rem 0 2rem; border-radius: 4px; }
 .sue-logo img { display: block; width: min(22rem, 80vw); height: auto; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
