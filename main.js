@@ -4,12 +4,12 @@
     0  el nombre         "Nicolás Mella." en 3D: gira siguiendo el mouse
     1  sobre mí          oferta y demanda: dos curvas que se cruzan
     2  investigación     barras de países OCDE con Chile destacado (ilustrativo, sin datos)
-    3  Dato País         una grilla de series de tiempo (ilustrativa, sin datos)
+    3  Dato País         el mapa de Chile y, a su izquierda, series de tiempo (ilustrativas, sin datos)
     4  SUE               el logo de la SUE en rojo, con sus letras caladas; un clic lo hace estallar
     5  charlas           un marco fino en el borde de la pantalla, para dejar ver las fotos
     6  contacto          "hola."
   Las primeras K partículas son el punto amarillo: el punto final del nombre,
-  el equilibrio del mercado, la barra de Chile, el último dato de una serie,
+  el equilibrio del mercado, la barra de Chile, Santiago en el mapa,
   el punto final de "SUE." y el de "hola." Es el mismo grupo de partículas viajando por toda la página.
 */
 (() => {
@@ -174,39 +174,61 @@
     c.setLineDash([]);
   }
 
-  // Dato País: una grilla de series de tiempo; el último dato de la serie central en amarillo.
+  // Contorno simplificado de Chile continental, en [longitud, latitud]: frontera este de norte a sur y costa de sur a norte
+  const CHILE = [
+    [-70.3, -18.3], [-69.5, -17.5], [-69.0, -18.9], [-68.4, -19.8], [-68.6, -21.3], [-67.9, -22.6], [-67.2, -23.2],
+    [-67.4, -24.4], [-68.5, -25.4], [-68.6, -27.0], [-69.4, -28.4], [-69.9, -30.2], [-70.4, -31.9], [-70.0, -33.3],
+    [-70.3, -34.6], [-70.6, -36.2], [-71.1, -37.8], [-71.4, -39.6], [-71.8, -41.4], [-71.7, -43.2], [-71.6, -44.6],
+    [-71.8, -46.0], [-72.4, -47.6], [-73.2, -49.2], [-72.6, -50.6], [-71.9, -51.8], [-69.5, -52.2], [-68.6, -52.6],
+    [-68.6, -54.9], [-67.3, -55.3], [-68.9, -55.9], [-70.6, -55.4], [-72.6, -54.4], [-74.4, -52.6], [-75.4, -50.4],
+    [-75.6, -48.2], [-74.8, -46.6], [-74.4, -45.2], [-73.6, -43.4], [-73.9, -41.8], [-73.7, -40.2], [-73.5, -38.3],
+    [-73.1, -37.0], [-72.6, -35.6], [-71.9, -34.0], [-71.6, -32.6], [-71.5, -30.6], [-71.4, -28.6], [-70.9, -27.0],
+    [-70.6, -25.4], [-70.5, -23.6], [-70.2, -22.0], [-70.2, -20.2],
+  ];
+  const SANTIAGO = [-70.65, -33.45];
+
+  // Dato País: el mapa de Chile a la derecha, con Santiago en amarillo, y a su izquierda una grilla de series de tiempo.
   // Es una ilustración: las curvas no son datos.
   function drawSeries(c) {
     const { x, y, w, h } = region();
-    const cols = 3, rows = 3, gx = w * 0.07, gy = h * 0.09;
-    const cw = (w - gx * (cols - 1)) / cols, ch = (h - gy * (rows - 1)) / rows;
     const lw = Math.max(3, w * 0.009);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+
+    // mapa: proyección simple, con la longitud achicada por el coseno de la latitud media
+    const kx = Math.cos(37 * Math.PI / 180);
+    const lon0 = -76, lon1 = -66.8, lat0 = -17.3, lat1 = -56.1;
+    const mh = h, scale = mh / (lat0 - lat1), mw = (lon1 - lon0) * kx * scale;
+    const mx = x + w - mw;
+    const P = ([lo, la]) => [mx + (lo - lon0) * kx * scale, y + (lat0 - la) * scale];
+    c.beginPath(); CHILE.forEach((p, i) => i ? c.lineTo(...P(p)) : c.moveTo(...P(p))); c.closePath();
+    // relleno a media densidad (los puntos se toman cada 2 px): así el mapa no se lleva todas las partículas
+    const tile = document.createElement('canvas'); tile.width = tile.height = 4;
+    const tc = tile.getContext('2d'); tc.fillStyle = NORMAL; tc.fillRect(0, 0, 1, 1); tc.fillRect(2, 2, 1, 1);
+    c.fillStyle = c.createPattern(tile, 'repeat'); c.fill();
+    c.strokeStyle = NORMAL; c.lineWidth = lw * 0.8; c.stroke();
+    const [sx, sy] = P(SANTIAGO);
+    c.fillStyle = ACCENT;
+    c.beginPath(); c.arc(sx, sy, Math.max(6, mw * 0.11), 0, Math.PI * 2); c.fill();
+
+    // series: 2 columnas por 3 filas, a la izquierda del mapa
+    const gw = w - mw - w * 0.1;
+    const cols = 2, rows = 3, gx = gw * 0.12, gy = h * 0.11;
+    const cw = (gw - gx * (cols - 1)) / cols, ch = (h * 0.9 - gy * (rows - 1)) / rows;
     const series = [
       [0.2, 0.35, 0.3, 0.5, 0.45, 0.62, 0.7, 0.66, 0.85],
       [0.8, 0.7, 0.74, 0.55, 0.5, 0.42, 0.35, 0.38, 0.25],
       [0.4, 0.55, 0.35, 0.6, 0.4, 0.65, 0.45, 0.7, 0.55],
       [0.3, 0.32, 0.4, 0.38, 0.5, 0.58, 0.55, 0.7, 0.78],
-      [0.5, 0.42, 0.55, 0.48, 0.62, 0.58, 0.72, 0.8, 0.9],
       [0.7, 0.75, 0.6, 0.62, 0.45, 0.5, 0.38, 0.3, 0.34],
-      [0.25, 0.4, 0.55, 0.5, 0.35, 0.45, 0.6, 0.68, 0.62],
-      [0.6, 0.5, 0.52, 0.4, 0.45, 0.3, 0.35, 0.22, 0.2],
       [0.15, 0.2, 0.3, 0.28, 0.42, 0.5, 0.62, 0.75, 0.82],
     ];
-    const hi = 4;
-    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = NORMAL;
     series.forEach((s, k) => {
-      const ox = x + (k % cols) * (cw + gx), oy = y + Math.floor(k / cols) * (ch + gy);
-      const pts = s.map((v, i) => [ox + (i / (s.length - 1)) * cw, oy + ch * (1 - v)]);
-      c.strokeStyle = NORMAL;
+      const ox = x + (k % cols) * (cw + gx), oy = y + h * 0.05 + Math.floor(k / cols) * (ch + gy);
       c.lineWidth = lw * 0.5;
       c.beginPath(); c.moveTo(ox, oy + ch); c.lineTo(ox + cw, oy + ch); c.stroke();
       c.lineWidth = lw;
-      c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke();
-      if (k === hi) {
-        const [a, b] = pts[pts.length - 1];
-        c.fillStyle = ACCENT;
-        c.beginPath(); c.arc(a, b, Math.max(9, w * 0.028), 0, Math.PI * 2); c.fill();
-      }
+      c.beginPath(); s.forEach((v, i) => { const a = ox + (i / (s.length - 1)) * cw, b = oy + ch * (1 - v); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.stroke();
     });
   }
 
